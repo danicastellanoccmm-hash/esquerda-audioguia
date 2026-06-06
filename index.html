@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audioguia · El Jaciment de l'Esquerda</title>
+<meta name="description" content="Audioguia del jaciment arqueològic de l'Esquerda, Roda de Ter. Escolta o llegeix les sis parades de la visita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --terra:#9c5b34;
+    --terra-fosc:#6e3d20;
+    --ocre:#c8913f;
+    --crema:#f6efe3;
+    --crema-fosc:#ede2cd;
+    --pedra:#5a4a3a;
+    --tinta:#33291f;
+    --blanc:#fffdf8;
+    --ombra:0 2px 14px rgba(60,40,20,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Source Sans 3',system-ui,sans-serif;
+    background:var(--crema);
+    color:var(--tinta);
+    line-height:1.65;
+    min-height:100vh;
+  }
+  .app{max-width:680px;margin:0 auto;padding:0 1.1rem 5rem}
+
+  /* Capçalera */
+  header.site{
+    text-align:center;
+    padding:2.2rem 1rem 1.4rem;
+    border-bottom:3px double var(--ocre);
+    margin-bottom:1.6rem;
+  }
+  header.site .lloc{
+    font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--terra);font-weight:700;
+  }
+  header.site h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.3rem;font-weight:700;color:var(--terra-fosc);
+    line-height:1.15;margin:.3rem 0 .2rem;
+  }
+  header.site .sub{color:var(--pedra);font-size:.95rem}
+
+  /* Menú de parades */
+  .menu-intro{
+    text-align:center;color:var(--pedra);
+    max-width:34rem;margin:0 auto 1.6rem;font-size:1rem;
+  }
+  .stops{list-style:none;display:grid;gap:.8rem}
+  .stops button{
+    display:flex;align-items:center;gap:1rem;width:100%;
+    background:var(--blanc);border:1px solid var(--crema-fosc);
+    border-radius:14px;padding:1rem 1.1rem;cursor:pointer;
+    box-shadow:var(--ombra);text-align:left;
+    font-family:inherit;font-size:1rem;color:var(--tinta);
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  .stops button:hover,.stops button:focus-visible{
+    transform:translateY(-2px);border-color:var(--ocre);outline:none;
+  }
+  .num{
+    flex:0 0 2.6rem;height:2.6rem;border-radius:50%;
+    background:var(--terra);color:var(--blanc);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;
+  }
+  .stops .t{font-weight:700;color:var(--terra-fosc)}
+  .stops .s{font-size:.85rem;color:var(--pedra)}
+  .stops .chev{margin-left:auto;color:var(--ocre);font-size:1.3rem}
+
+  /* Vista de parada */
+  .stop-view{display:none}
+  .stop-view.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .back{
+    background:none;border:none;cursor:pointer;
+    color:var(--terra);font-weight:700;font-size:.92rem;
+    font-family:inherit;padding:.4rem 0;margin-bottom:.6rem;
+    letter-spacing:.04em;
+  }
+  .back:hover{text-decoration:underline}
+
+  .stop-head{display:flex;align-items:center;gap:1rem;margin-bottom:.4rem}
+  .stop-head .num{flex:0 0 3rem;height:3rem;font-size:1.6rem}
+  .stop-head h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.9rem;font-weight:700;color:var(--terra-fosc);line-height:1.1;
+  }
+  .stop-sub{
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:1.2rem;color:var(--terra);margin:.2rem 0 1rem;
+  }
+
+  /* Reproductor */
+  .player{
+    position:sticky;top:.7rem;z-index:10;
+    background:var(--blanc);border:1px solid var(--crema-fosc);
+    border-radius:16px;box-shadow:var(--ombra);
+    padding:.85rem 1rem;margin:0 0 1.4rem;
+    display:flex;align-items:center;gap:.9rem;
+  }
+  .play{
+    flex:0 0 3.1rem;height:3.1rem;border-radius:50%;border:none;cursor:pointer;
+    background:var(--terra);color:var(--blanc);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease;
+  }
+  .play:hover{background:var(--terra-fosc)}
+  .play svg{width:1.35rem;height:1.35rem;fill:currentColor}
+  .player .track{flex:1;min-width:0}
+  .player input[type=range]{
+    width:100%;accent-color:var(--terra);cursor:pointer;height:1.2rem;
+  }
+  .times{display:flex;justify-content:space-between;font-size:.75rem;color:var(--pedra)}
+
+  /* Text */
+  .text p{margin:0 0 1.05rem;font-size:1.06rem}
+  .text p.frase{
+    font-family:'Cormorant Garamond',serif;font-size:1.25rem;
+    font-style:italic;color:var(--terra-fosc);
+    border-left:3px solid var(--ocre);padding-left:.9rem;
+  }
+
+  /* Navegació inferior */
+  .nav{
+    display:flex;justify-content:space-between;gap:.8rem;
+    margin-top:2.2rem;padding-top:1.3rem;border-top:1px solid var(--crema-fosc);
+  }
+  .nav button{
+    flex:1;background:var(--blanc);border:1px solid var(--crema-fosc);
+    border-radius:12px;padding:.8rem .9rem;cursor:pointer;
+    font-family:inherit;font-size:.92rem;font-weight:600;color:var(--terra-fosc);
+    box-shadow:var(--ombra);transition:border-color .15s ease;
+  }
+  .nav button:hover{border-color:var(--ocre)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .dir{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700}
+  .nav .next{text-align:right}
+  .nav .prev{text-align:left}
+
+  footer{
+    text-align:center;margin-top:3rem;color:var(--pedra);
+    font-size:.8rem;border-top:3px double var(--ocre);padding-top:1.2rem;
+  }
+  @media(max-width:420px){
+    header.site h1{font-size:1.9rem}
+    .stop-head h2{font-size:1.55rem}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="site">
+    <div class="lloc">Roda de Ter · Osona</div>
+    <h1>El Jaciment de l'Esquerda</h1>
+    <div class="sub">Audioguia · Llegeix o escolta cada parada</div>
+  </header>
+
+  <!-- MENÚ -->
+  <section id="menu">
+    <p class="menu-intro">Tria una parada per començar. Pots escoltar l'àudio o llegir el text — o totes dues coses alhora.</p>
+    <ul class="stops" id="stop-list"></ul>
+  </section>
+
+  <!-- VISTA PARADA -->
+  <section class="stop-view" id="stop-view">
+    <button class="back" id="btn-back">← Totes les parades</button>
+    <div class="stop-head">
+      <div class="num" id="sv-num">1</div>
+      <h2 id="sv-title"></h2>
+    </div>
+    <div class="stop-sub" id="sv-sub"></div>
+
+    <div class="player">
+      <button class="play" id="btn-play" aria-label="Reprodueix o pausa l'àudio">
+        <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <div class="track">
+        <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Posició de l'àudio">
+        <div class="times"><span id="t-cur">0:00</span><span id="t-dur">0:00</span></div>
+      </div>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+
+    <div class="text" id="sv-text"></div>
+
+    <div class="nav">
+      <button class="prev" id="btn-prev"><span class="dir">← Anterior</span><span id="prev-label"></span></button>
+      <button class="next" id="btn-next"><span class="dir">Següent →</span><span id="next-label"></span></button>
+    </div>
+  </section>
+
+  <footer>El Jaciment de l'Esquerda · Roda de Ter</footer>
+</div>
+
+<script>
+const PARADES = [
+  {
+    titol: "El mirador",
+    sub: "Tot comença amb una bona ubicació",
+    audio: "audio/parada1.m4a",
+    text: [
+      "Benvingudes i benvinguts a l'Esquerda.",
+      "Abans de parlar d'ibers, castells, senyors feudals o esglésies, us proposo un exercici molt senzill.",
+      "Mireu al vostre voltant. Observeu el paisatge.",
+      "El riu Ter envolta aquest penya-segat per tres dels seus costats. A sota hi ha aigua. Al voltant, terres fèrtils. I des d'aquí dalt es controla visualment bona part del territori.",
+      "Dit d'una altra manera: fa dos mil cinc-cents anys algú va arribar aquí, va mirar el paisatge i va pensar:",
+      "«Això té potencial.»",
+      "I tenia raó. Perquè durant més de dos mil anys, diferents comunitats humanes van arribar exactament a la mateixa conclusió.",
+      "Els primers grans habitants d'aquest indret van ser els ausetans, un dels pobles ibèrics que ocupaven l'actual Osona entre els segles V i I abans de Crist.",
+      "Més tard hi arribarien els romans. Després els visigots. Després els francs. Després els senyors feudals. I, finalment, nosaltres.",
+      "Una successió històrica que demostra que els éssers humans podem discrepar pràcticament sobre qualsevol cosa. Excepte quan es tracta d'un bon terreny amb vistes.",
+      "Per situar-nos una mica en el temps, quan els primers habitants construïen les muralles que veurem més endavant: Roma encara no dominava la península Ibèrica. Catalunya no existia. El Camp Nou no existia. Ni tan sols existia la discussió sobre si el Camp Nou o la Sagrada Família s'acabarien algun dia.",
+      "I encara faltaven més de dos mil anys perquè una part de la humanitat, disposant de satèl·lits, fotografies espacials i accés instantani a tot el coneixement acumulat de la història, arribés a la conclusió que la Terra és plana.",
+      "Els habitants de l'Esquerda no disposaven de tota aquesta tecnologia. Però, en la seva defensa, tampoc van deixar cap prova que fossin tan ingenus.",
+      "Durant la visita descobrirem com vivien aquestes comunitats. Com s'organitzaven. Qui tenia el poder. Qui treballava. Qui prenia les decisions. I, sobretot, qui acabava assumint les conseqüències quan aquells que prenien les decisions s'equivocaven.",
+      "Una història que, com veureu, és extraordinàriament antiga. I alhora sorprenentment actual.",
+      "Però no avancem esdeveniments. Comencem pel principi. O, en aquest cas, per la muralla."
+    ]
+  },
+  {
+    titol: "La muralla ibèrica",
+    sub: "",
+    audio: "audio/parada2.m4a",
+    text: [
+      "Davant vostre hi ha una de les estructures defensives més antigues i espectaculars de Catalunya.",
+      "Va ser construïda entre els segles IV i V abans de Crist.",
+      "Per situar-nos una mica: encara faltaven dos segles perquè Juli Cèsar arribés a Roma. Encara faltaven gairebé cinc-cents anys perquè existís Catalunya.",
+      "La muralla tenia diversos metres d'amplada i controlava l'únic accés possible al poblat.",
+      "Això ens indica una cosa important.",
+      "Les muralles no les construeixen els reis. Els reis les inauguren. Qui les construeix és una altra gent.",
+      "Una constant històrica que continua gaudint d'una notable vigència.",
+      "O, dit d'una altra manera: ja existia el tres per cent.",
+      "Encara no existien els grups de WhatsApp. Però probablement els conflictes eren bastant semblants."
+    ]
+  },
+  {
+    titol: "Els ausetans",
+    sub: "",
+    audio: "audio/parada3.m4a",
+    text: [
+      "Els habitants d'aquest territori eren els ausetans. Un dels pobles ibèrics que ocupaven bona part de l'actual Osona abans de la conquesta romana.",
+      "El seu principal centre de poder se situava probablement a la zona de l'actual Vic.",
+      "Sí. Vic. Ho sé.",
+      "Alguns dels visitants que ens acompanyen avui provenen de Manresa. Intentarem mantenir un to objectiu i científic malgrat aquesta circumstància.",
+      "La seva economia es basava principalment en l'agricultura. Blat. Ordi. Llegums. I la ramaderia: sí, el tema dels porcs ve de lluny.",
+      "No sabem exactament quants en tenien. Però sí que podem afirmar amb bastanta seguretat que encara no havien hipotecat el seu futur infectant el terra de nitrats provinents dels purins.",
+      "Cada civilització deixa la seva empremta.",
+      "També produïen teixits, eines i ceràmiques. I mantenien relacions comercials amb altres pobles mediterranis.",
+      "És a dir: exportaven i importaven.",
+      "Una activitat que avui continua despertant passions polítiques. Amb la diferència que els ausetans, de moment, no han deixat constància de cap debat sobre aranzels a les xarxes socials."
+    ]
+  },
+  {
+    titol: "Qui tenia el poder?",
+    sub: "",
+    audio: "audio/parada4.m4a",
+    text: [
+      "La societat ibèrica no era igualitària.",
+      "Existien grups privilegiats que acumulaven poder i riquesa. Els arqueòlegs els anomenen aristocràcies guerreres.",
+      "Avui probablement tindrien un perfil de LinkedIn com a CEO de qualsevol empresa dedicada a l'especulació immobiliària.",
+      "La seva principal habilitat consistia a convèncer la resta de la població que els seus interessos particulars coincidien exactament amb els interessos de tothom.",
+      "Una tradició política que ha arribat fins als nostres dies amb una vitalitat admirable."
+    ]
+  },
+  {
+    titol: "L'església",
+    sub: "",
+    audio: "audio/parada5.m4a",
+    text: [
+      "Davant vostre hi ha l'església de Sant Pere.",
+      "Quan pensem en una església medieval solem imaginar un lloc de culte. Però això només és una part de la història.",
+      "L'Església era una de les grans estructures de poder de l'Europa medieval. Posseïa terres. Gestionava recursos. Influïa en la política. Determinava què era correcte i què era incorrecte.",
+      "I disposava d'una eina extraordinàriament poderosa: la capacitat de definir la realitat.",
+      "En una societat on la major part de la població no sabia llegir, controlar el relat equivalia a controlar bona part del poder.",
+      "Dit d'una altra manera: abans que arribessin els algoritmes, els influencers i les tertúlies, ja existien institucions capaces de decidir què era veritat i què no.",
+      "Amb una diferència important.",
+      "Quan l'Església medieval et bloquejava, les conseqüències podien ser força més contundents que perdre seguidors a Instagram. Normalment acabaves a la foguera."
+    ]
+  },
+  {
+    titol: "El final de l'Esquerda",
+    sub: "",
+    audio: "audio/parada6.m4a",
+    text: [
+      "L'any 1314 el poblat és destruït.",
+      "Sovint aquesta història s'explica com un conflicte entre senyors feudals. I és cert. Però aquesta explicació deixa fora la major part de la població.",
+      "Els segles XIII i XIV són períodes de tensions econòmiques, desigualtats creixents i conflictes pel control dels recursos.",
+      "Quan les elits entren en disputa, les conseqüències acostumen a recaure sobre qui té menys capacitat de decisió.",
+      "Els pagesos perden collites. Les comunitats es desplacen. Els pobles s'abandonen.",
+      "És una dinàmica que els historiadors han observat repetidament. I que alguns ciutadans podrien considerar sorprenentment contemporània.",
+      "Però les crisis tenen una característica curiosa.",
+      "Quan les estructures de poder deixen de funcionar com abans, també apareixen noves possibilitats. Idees que semblaven impensables. Formes diferents d'organitzar la societat. Nous equilibris de poder.",
+      "Les elits acostumen a preferir l'estabilitat. Les transformacions, en canvi, solen aparèixer quan l'estabilitat es trenca.",
+      "Per això els historiadors no veuen aquests moments només com un final.",
+      "Perquè la història no és només la història del poder.",
+      "«També és la història de les oportunitats que apareixen quan el poder deixa de semblar invencible.»"
+    ]
+  }
+];
+
+const $ = id => document.getElementById(id);
+const menu = $('menu'), view = $('stop-view'), audio = $('audio');
+const iconPlay = $('icon-play'), iconPause = $('icon-pause');
+let current = -1;
+
+/* Construeix el menú */
+PARADES.forEach((p, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="num">${i+1}</span>
+    <span><span class="t">${p.titol}</span>${p.sub ? `<br><span class="s">${p.sub}</span>` : ''}</span>
+    <span class="chev">›</span>`;
+  b.addEventListener('click', () => { location.hash = '#parada-' + (i+1); });
+  li.appendChild(b);
+  $('stop-list').appendChild(li);
+});
+
+function fmt(s){
+  if (!isFinite(s)) return '0:00';
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return m + ':' + String(sec).padStart(2,'0');
+}
+
+function showMenu(){
+  current = -1;
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  view.classList.remove('active');
+  menu.style.display = 'block';
+  window.scrollTo({top:0});
+}
+
+function showStop(i){
+  current = i;
+  const p = PARADES[i];
+  menu.style.display = 'none';
+  view.classList.add('active');
+
+  $('sv-num').textContent = i+1;
+  $('sv-title').textContent = p.titol;
+  $('sv-sub').textContent = p.sub;
+  $('sv-sub').style.display = p.sub ? 'block' : 'none';
+
+  const cont = $('sv-text');
+  cont.innerHTML = '';
+  p.text.forEach(t => {
+    const el = document.createElement('p');
+    if (t.startsWith('«')) el.className = 'frase';
+    el.textContent = t;
+    cont.appendChild(el);
+  });
+
+  audio.pause();
+  audio.src = p.audio;
+  audio.load();
+  setPlaying(false);
+  $('seek').value = 0;
+  $('t-cur').textContent = '0:00';
+  $('t-dur').textContent = '0:00';
+
+  const prev = $('btn-prev'), next = $('btn-next');
+  prev.disabled = i === 0;
+  next.disabled = i === PARADES.length - 1;
+  $('prev-label').textContent = i > 0 ? PARADES[i-1].titol : '—';
+  $('next-label').textContent = i < PARADES.length-1 ? PARADES[i+1].titol : '—';
+
+  window.scrollTo({top:0});
+}
+
+function setPlaying(on){
+  iconPlay.style.display = on ? 'none' : 'block';
+  iconPause.style.display = on ? 'block' : 'none';
+}
+
+$('btn-play').addEventListener('click', () => {
+  if (audio.paused) audio.play(); else audio.pause();
+});
+audio.addEventListener('play',  () => setPlaying(true));
+audio.addEventListener('pause', () => setPlaying(false));
+audio.addEventListener('ended', () => setPlaying(false));
+audio.addEventListener('loadedmetadata', () => { $('t-dur').textContent = fmt(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration) $('seek').value = (audio.currentTime / audio.duration) * 100;
+  $('t-cur').textContent = fmt(audio.currentTime);
+});
+$('seek').addEventListener('input', e => {
+  if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
+});
+
+$('btn-back').addEventListener('click', () => { location.hash = ''; });
+$('btn-prev').addEventListener('click', () => { if (current > 0) location.hash = '#parada-' + current; });
+$('btn-next').addEventListener('click', () => { if (current < PARADES.length-1) location.hash = '#parada-' + (current+2); });
+
+/* Encaminament per hash: cada parada té URL pròpia (#parada-3) */
+function route(){
+  const m = location.hash.match(/^#parada-(\d+)$/);
+  if (m){
+    const i = parseInt(m[1],10) - 1;
+    if (i >= 0 && i < PARADES.length){ showStop(i); return; }
+  }
+  showMenu();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
